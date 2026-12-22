@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telha que Avisa: o granizo escutado no seu telhado</title>
+<meta name="description" content="ESP32 com sensor de impacto e de chuva no telhado que separa chuva forte de granizo e avisa para recolher o carro e cobrir a placa solar. Simulador completo sem hardware.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#7c2d12">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="frame-buster.js"></script>
+<script src="observabilidade-ui.js"></script>
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Telha que Avisa">
+<meta property="og:description" content="ESP32 com sensor de impacto e de chuva no telhado que separa chuva forte de granizo e avisa para recolher o carro e cobrir a placa solar. Simulador completo sem hardware.">
+<meta property="og:url" content="https://manoelvictord.github.io/telha-que-avisa/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Telha que Avisa", "url": "https://manoelvictord.github.io/telha-que-avisa/", "description": "ESP32 com sensor de impacto e de chuva no telhado que separa chuva forte de granizo e avisa para recolher o carro e cobrir a placa solar. Simulador completo sem hardware.", "inLanguage": "pt-BR", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
+</head>
+<body>
+<a class="pular skip-link" href="#simulador">Pular para o simulador</a>
+<header class="beiral">
+  <p class="beiral-marca">Escuta de telhado</p>
+  <p class="beiral-nota">O alerta cobre a cidade inteira. A pedra que amassa o seu carro bate aqui.</p>
+  <nav class="beiral-nav" aria-label="Fileiras da página">
+    <a href="#simulador">Simulador</a>
+    <a href="#resposta">Resposta</a>
+    <a href="#calibracao">Calibração</a>
+    <a href="#hardware">Aparelho</a>
+  </nav>
+</header>
+
+<div class="topo">
+  <div class="topo-texto">
+    <h1>telha<br>que avisa</h1>
+    <p class="subtitulo">Um sensor de impacto colado na telha e um sensor de chuva ao lado escutam a pancada: chuva forte tamborila, granizo bate seco e repete. Quando a pedra começa, o aparelho apita e avisa no celular, a tempo de recolher o carro e cobrir a placa.</p>
+    <div class="sinal estado-carregando" id="carimbo" data-estado="carregando" role="status" aria-live="polite" aria-busy="true">
+      <span class="sinal-rotulo">Na telha agora</span>
+      <span class="sinal-texto" id="sinal-texto">Carregando a escuta...</span>
+    </div>
+  </div>
+  <div class="telhado" id="telhado" data-intensidade="2" aria-hidden="true">
+    <svg class="telhado-svg" viewBox="0 0 360 250" role="img">
+      <rect x="0" y="0" width="360" height="250" class="ceu"/>
+      <g class="chuva-linhas">
+        <line x1="40" y1="8" x2="30" y2="46"/><line x1="95" y1="4" x2="85" y2="42"/>
+        <line x1="150" y1="10" x2="140" y2="48"/><line x1="205" y1="4" x2="195" y2="42"/>
+        <line x1="260" y1="10" x2="250" y2="48"/><line x1="315" y1="4" x2="305" y2="42"/>
+      </g>
+      <g class="pedras">
+        <circle class="pedra p1" cx="58" cy="26" r="6"/>
+        <circle class="pedra p2" cx="118" cy="14" r="5"/>
+        <circle class="pedra p3" cx="176" cy="30" r="7"/>
+        <circle class="pedra p4" cx="232" cy="16" r="5"/>
+        <circle class="pedra p5" cx="288" cy="28" r="6"/>
+        <circle class="pedra p6" cx="330" cy="12" r="5"/>
+        <circle class="pedra p7" cx="88" cy="40" r="5"/>
+        <circle class="pedra p8" cx="262" cy="42" r="6"/>
+      </g>
+      <g class="fileiras">
+        <path d="M10 108 Q40 84 70 108 Q100 84 130 108 Q160 84 190 108 Q220 84 250 108 Q280 84 310 108 Q340 84 356 104 L356 128 L10 128 Z" class="telha-fileira f1"/>
+        <path d="M10 146 Q40 122 70 146 Q100 122 130 146 Q160 122 190 146 Q220 122 250 146 Q280 122 310 146 Q340 122 356 142 L356 166 L10 166 Z" class="telha-fileira f2"/>
+        <path d="M10 184 Q40 160 70 184 Q100 160 130 184 Q160 160 190 184 Q220 160 250 184 Q280 160 310 184 Q340 160 356 180 L356 204 L10 204 Z" class="telha-fileira f3"/>
+        <rect x="10" y="204" width="346" height="10" class="calha"/>
+        <circle cx="196" cy="128" r="9" class="sensor-ponto"/>
+        <rect x="188" y="120" width="16" height="16" rx="3" class="sensor-caixa"/>
+      </g>
+    </svg>
+    <p class="numero-impacto"><span id="numero-amplitude">66</span><span class="unidade">de 100 de impacto</span></p>
+    <p class="telhado-nota">Amplitude informada no simulador. A pedra cai conforme o impacto e a repetição que você marca.</p>
+  </div>
+</div>
+
+<main>
+  <section class="fileira" id="simulador" aria-labelledby="titulo-simulador">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 1</span>
+      <h2 id="titulo-simulador">Simulador sem hardware</h2>
+    </div>
+    <p class="nota">Tudo nesta página roda no seu navegador, com valores que você informa. Não é medição em tempo real de nenhum sensor e nenhum limiar aqui é garantia de detecção: são valores de projeto, ajustáveis na calibração de cada telhado.</p>
+
+    <div class="cenarios" role="group" aria-label="Cenários prontos">
+      <button type="button" data-cenario="seco">Telhado seco</button>
+      <button type="button" data-cenario="chuva-forte">Chuva forte sem pedra</button>
+      <button type="button" data-cenario="suspeito">Impactos suspeitos</button>
+      <button type="button" data-cenario="granizo">Granizo começando</button>
+      <button type="button" data-cenario="granizo-forte">Pancada forte de pedra</button>
+      <button type="button" data-cenario="sem-leitura">Sensor sem leitura</button>
+    </div>
+
+    <form id="form-bem" novalidate>
+      <div class="grade-form">
+        <div>
+          <label for="nome">Nome do bem protegido</label>
+          <input id="nome" name="nome" type="text" maxlength="60" value="Carro na rua" autocomplete="off">
+          <label for="tipo">Tipo de bem</label>
+          <select id="tipo" name="tipo">
+            <option value="carro-na-rua" selected>Carro na rua ou na garagem aberta</option>
+            <option value="placa-solar">Placa solar no telhado</option>
+            <option value="cobertura-fragil">Cobertura frágil, claraboia e telha fina</option>
+            <option value="estufa-e-horta">Estufa, horta e mudas</option>
+            <option value="outro">Outro bem no quintal</option>
+          </select>
+          <label for="limiar-forte">Limiar forte próprio, de 30 a 100 (opcional)</label>
+          <input id="limiar-forte" name="limiar-forte" type="number" min="30" max="100" step="1" placeholder="Vazio usa o padrão do bem" autocomplete="off">
+          <label class="caixa"><input id="leitura" type="checkbox" checked> Sensores do telhado respondendo</label>
+        </div>
+        <div>
+          <label for="amplitude">Amplitude do impacto na telha: <output id="amplitude-saida" for="amplitude">66 de 100</output></label>
+          <input id="amplitude" name="amplitude" type="range" min="0" max="100" step="1" value="66">
+          <div class="escala" aria-hidden="true">
+            <span>0</span><span id="marca-suspeito">suspeito</span><span id="marca-granizo">granizo</span><span id="marca-forte">forte</span><span>100</span>
+          </div>
+          <label for="impactos">Impactos fortes em 10 segundos: <output id="impactos-saida" for="impactos">9</output></label>
+          <input id="impactos" name="impactos" type="range" min="0" max="40" step="1" value="9">
+          <label for="chuva">Umidade do sensor de chuva: <output id="chuva-saida" for="chuva">78%</output></label>
+          <input id="chuva" name="chuva" type="range" min="0" max="100" step="1" value="78">
+          <p class="nota">A separação mora no cruzamento: chuva forte molha o sensor sem bater forte na telha; granizo bate forte e repete. Impacto forte sozinho fica como suspeito, porque pode ser galho ou fruta.</p>
+        </div>
+      </div>
+      <p class="erro" id="erro-form" role="alert" hidden></p>
+      <div class="acoes">
+        <button type="submit" id="adicionar">Adicionar bem à escuta</button>
+        <button type="button" id="limpar-bens" class="secundario">Limpar bens</button>
+      </div>
+    </form>
+
+    <div class="resultado" aria-live="polite">
+      <p class="rotulo-estado">Estado do bem em edição</p>
+      <p class="estado" id="estado">-</p>
+      <p id="acao">-</p>
+      <p class="margem" id="margem">-</p>
+      <div class="regua" role="img" aria-label="Amplitude do impacto contra os limiares do bem" id="regua">
+        <div class="regua-preenchida" id="regua-preenchida"></div>
+        <span class="regua-marca" id="regua-marca-forte">forte</span>
+      </div>
+    </div>
+
+    <h3>Bens sob a escuta</h3>
+    <p id="resumo" class="resumo">Nenhum bem ainda.</p>
+    <ul id="lista-bens" class="lista"></ul>
+    <p id="vazio-bens" class="vazio">A escuta está vazia. Adicione o carro, a placa e a cobertura que você quer proteger para começar.</p>
+  </section>
+
+  <section class="fileira" id="resposta" aria-labelledby="titulo-resposta">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 2</span>
+      <h2 id="titulo-resposta">Registrar a resposta à pancada</h2>
+    </div>
+    <p>A pedra passou? Registre o que foi feito, o pico de amplitude e quantos impactos fortes a janela contou. Conferir o telhado depois é obrigatório: telha trincada e calha entupida de pedra viram vazamento na próxima chuva.</p>
+    <form id="form-resposta" novalidate>
+      <div class="grade-form">
+        <div>
+          <label for="resp-bem">Bem protegido</label>
+          <select id="resp-bem"></select>
+          <label for="resp-pico">Pico de amplitude, de 0 a 100</label>
+          <input id="resp-pico" name="resp-pico" type="number" min="0" max="100" step="1" value="66">
+          <label for="resp-impactos">Impactos fortes na janela do pico</label>
+          <input id="resp-impactos" name="resp-impactos" type="number" min="0" max="600" step="1" value="9">
+        </div>
+        <fieldset>
+          <legend>O que foi feito</legend>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="recolheu-carro" checked> Recolheu o carro para área coberta</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="cobriu-placa-ou-cobertura"> Cobriu placa solar ou cobertura frágil</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="fechou-janelas"> Fechou janelas e persianas</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="conferiu-telhado"> Conferiu telhas e calha depois da pancada</label>
+        </fieldset>
+      </div>
+      <p class="erro" id="erro-resp" role="alert" hidden></p>
+      <p class="sucesso" id="sucesso-resp" role="status" hidden></p>
+      <button type="submit">Registrar resposta</button>
+    </form>
+    <h3>Histórico de pancadas e respostas</h3>
+    <ul id="lista-respostas" class="lista"></ul>
+    <p id="vazio-resp" class="vazio">Nenhuma pancada registrada ainda neste navegador. A primeira entra depois do primeiro granizo escutado.</p>
+    <div class="acoes">
+      <button type="button" id="exportar-csv" class="secundario">Exportar CSV</button>
+      <button type="button" id="exportar-json" class="secundario">Exportar JSON</button>
+      <button type="button" id="exportar-txt" class="secundario">Exportar relatório em texto</button>
+      <button type="button" id="limpar-historico" class="secundario">Apagar histórico</button>
+    </div>
+  </section>
+
+  <section class="fileira" id="calibracao" aria-labelledby="titulo-calibracao">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 3</span>
+      <h2 id="titulo-calibracao">Calibração dos sensores</h2>
+    </div>
+    <p>O sensor de impacto é um disco piezoelétrico colado sob a telha: cada pancada vira um pico de tensão lido no ADC. O índice de 0 a 100 nasce da linha de base da telha quieta e do fundo de escala que você confirmar na bancada, batendo na telha com a mão e depois com gelo de verdade se tiver.</p>
+    <div class="grade-form">
+      <div>
+        <label for="pico-adc">Pico do impacto no ADC: <output id="pico-saida" for="pico-adc">2600</output></label>
+        <input id="pico-adc" type="range" min="0" max="4095" step="10" value="2600">
+        <label for="base-adc">Linha de base da telha quieta</label>
+        <input id="base-adc" type="number" min="0" max="2000" step="10" value="200">
+        <label for="fundo-adc">Fundo de escala calibrado</label>
+        <input id="fundo-adc" type="number" min="400" max="4095" step="10" value="3600">
+        <p class="resultado-calibracao" id="resultado-calibracao" aria-live="polite">-</p>
+      </div>
+      <div>
+        <label for="leitura-adc">Sensor de chuva no ADC: <output id="leitura-saida" for="leitura-adc">900</output></label>
+        <input id="leitura-adc" type="range" min="0" max="4095" step="10" value="900">
+        <p class="resultado-calibracao" id="resultado-supervisao" aria-live="polite">-</p>
+        <p class="nota">Banda baixa é placa molhada, banda média é placa seca com circuito íntegro e fora das bandas é curto ou cabo rompido: sem leitura, nunca telhado seco. As bandas são as da ligação documentada e se confirmam na bancada de quem montar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="fileira contexto" aria-labelledby="titulo-contexto">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 4</span>
+      <h2 id="titulo-contexto">Por que agora: a tempestade de dezembro</h2>
+    </div>
+    <div id="contexto-inmet"></div>
+    <div id="contexto-alerta"></div>
+  </section>
+
+  <section class="fileira" id="hardware" aria-labelledby="titulo-hardware">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 5</span>
+      <h2 id="titulo-hardware">O aparelho de verdade</h2>
+    </div>
+    <div class="grade-form">
+      <div>
+        <h3>Materiais</h3>
+        <ul class="materiais">
+          <li>Placa ESP32 (devkit) com fonte USB de 5 V</li>
+          <li>Disco piezoelétrico colado sob uma telha, com resistor de 1 Mohm em paralelo</li>
+          <li>Placa sensora de chuva com saída analógica, ao lado da telha escutada</li>
+          <li>Três LEDs (verde, amarelo, vermelho) com resistores de 220 ohm</li>
+          <li>Buzzer ativo de 5 V e botão de reconhecimento</li>
+          <li>Caixa estanque para a placa, cabo blindado curto até os sensores</li>
+        </ul>
+        <p class="nota">Sem preço aqui de propósito: preço muda por loja e cidade. Confira antes de comprar e nunca pague por lista de materiais.</p>
+      </div>
+      <div>
+        <h3>Ligação</h3>
+        <table>
+          <thead><tr><th>Peça</th><th>Pino do ESP32</th></tr></thead>
+          <tbody>
+            <tr><td>Sensor de impacto piezoelétrico (sinal)</td><td>GPIO 34</td></tr>
+            <tr><td>Sensor de chuva (saída analógica)</td><td>GPIO 35</td></tr>
+            <tr><td>Botão de reconhecimento</td><td>GPIO 26</td></tr>
+            <tr><td>LED verde / amarelo / vermelho</td><td>GPIO 25 / 33 / 32</td></tr>
+            <tr><td>Buzzer</td><td>GPIO 14</td></tr>
+          </tbody>
+        </table>
+        <p>Segurar o botão reconhece o alerta e silencia o buzzer por um tempo, sem apagar o registro da maior pancada. Com Wi-Fi configurado, a página local mostra estado, amplitude e maior pancada, e aceita reconhecer e silenciar com token, para o aviso chegar ao celular na rede de casa. Sem configuração, funciona offline, sem nenhuma senha padrão.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Telha que Avisa é projeto aberto (MIT) de Manoel Victor Duarte. Não substitui o alerta oficial do INMET nem a Defesa Civil, e limiar de impacto não é garantia de detecção: calibre no seu telhado.</p>
+  <p><a href="https://github.com/ManoelVictorD/telha-que-avisa">Código, firmware e documentação no GitHub</a></p>
+</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
