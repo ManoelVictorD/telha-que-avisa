@@ -17,6 +17,7 @@
   --linha: #d8c6ae;
   --foco: #0b5cad;
   --raio: 10px;
+  --sinal-altura: 6.6rem;
 }
 * { box-sizing: border-box; }
 body {
@@ -64,7 +65,7 @@ h1 {
   background: var(--tempestade); color: var(--gelo);
   border-radius: var(--raio); padding: 1rem 1.2rem;
   border-left: 12px solid var(--verde);
-  min-height: 6.4rem; display: flex; flex-direction: column;
+  min-height: var(--sinal-altura); display: flex; flex-direction: column;
   justify-content: center; gap: .3rem;
 }
 .sinal-rotulo {
