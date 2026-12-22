@@ -32,8 +32,9 @@ Wi-Fi com página local e webhook privado.
   reconhece e silencia por 30 minutos sem apagar a maior amplitude.
 - Maior amplitude, alertas e reconhecimentos em NVS; motivo do
   reinício no serial; watchdog de 30 s.
-- OTA desligado com ADR (docs/adr/0001-sem-ota.md); práticas ESP-09
-  itemizadas abaixo.
+- OTA A/B assinado ECDSA P-256 com anti-rollback e retorno
+  automático; o ADR 0001 (sem OTA) foi superado pela resolução
+  integral de 2026-12-21. Práticas ESP-09 itemizadas abaixo.
 
 ## Práticas ESP-09 itemizadas (2026-12-21)
 
