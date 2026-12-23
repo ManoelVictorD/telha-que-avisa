@@ -236,3 +236,39 @@ button, input:not([type=checkbox]):not([type=radio]), select, textarea, a[href] 
 label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 44px; }
 :target { scroll-margin-top: 1rem; }
 }
+
+/* ESP-16 (23/12/2026): cores forcadas do sistema operacional.
+   Estado nunca so por cor: borda, peso e estilo de linha
+   distinguem ativo, erro, aviso e sucesso sem fundo próprio. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  button, button.secundario, button[aria-pressed="true"] {
+    background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  input[type="text"], input[type="number"], select, input[type="range"], input[type="checkbox"], input, textarea {
+    background: Field; color: FieldText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  button[aria-pressed="true"] {
+    background: Highlight; color: HighlightText;
+    border: 2px solid Highlight; font-weight: bold; }
+  [aria-current], [aria-selected="true"], [aria-pressed="true"] {
+    background: Highlight; color: HighlightText;
+    outline: 2px solid Highlight; font-weight: bold; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  button:disabled, input:disabled, select:disabled,
+  textarea:disabled, [aria-disabled="true"] { color: GrayText;
+    border-color: GrayText; }
+  .resultado, .resultado-calibracao, table {
+    background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .selo-fileira, .etiqueta, .etiqueta[data-estado="chuva"], .etiqueta[data-estado="suspeito"], .etiqueta[data-estado="granizo"], .etiqueta[data-estado="sem-leitura"], .etiqueta[data-estado="granizo-forte"] {
+    background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; font-weight: bold; }
+  .erro {
+    border: 2px solid Highlight; font-weight: bold; }
+  .sucesso {
+    border: 2px double CanvasText; font-weight: bold; }
+  svg, canvas, img { forced-color-adjust: auto; }
+  ::selection { background: Highlight; color: HighlightText; }
+}

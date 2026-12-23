@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 
 const resultado = spawnSync(
   process.execPath,
-  ["--experimental-test-coverage", "--test", "tests/core.test.mjs", "tests/fuzz.test.mjs"],
+  ["--experimental-test-coverage", "--test", "tests/core.test.mjs", "tests/fuzz.test.mjs", "tests/esp16-esp20.test.mjs"],
   { encoding: "utf8" },
 );
 process.stdout.write(resultado.stdout ?? "");
