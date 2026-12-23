@@ -1,3 +1,5 @@
+@layer app;
+@layer app {
 /* Telha que Avisa: barro cozido, cal branca e azul de tempestade.
    Identidade propria: fileiras de telha com borda ondulada, titulo
    serifado em caixa baixa e telhado vivo em SVG. Sem paleta de
@@ -233,3 +235,4 @@ a { color: #8a3c06; }
 button, input:not([type=checkbox]):not([type=radio]), select, textarea, a[href] { min-height: 44px; }
 label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 44px; }
 :target { scroll-margin-top: 1rem; }
+}

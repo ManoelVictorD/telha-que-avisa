@@ -94,3 +94,13 @@ régua e nas etiquetas.
   o topo.
 - Sem imagem externa e sem fonte externa: zero requisição fora.
 - CSP fechada via meta, sem frame-ancestors na meta (A39).
+
+## Passada ESP-01 a ESP-07 de 2026-12-23, UX e front (ESP-03 e ESP-04)
+
+Mapa de jornada (Gibbons, Nielsen Norman Group): ator, morador com carro na rua, placa solar ou cobertura fragil. Fases: instalar e calibrar; ouvir o aviso no comeco da pedra; recolher e cobrir; registrar a resposta; conferir o historico. Pontos de dor e oportunidade: dor maior na calibracao sem referencia; alivio no estado suspeito que manda preparar antes do granizo. Sem evidencia inventada: jornada desenhada do fluxo real do produto, a validar com quem usa.
+
+Percurso cognitivo (Nielsen Norman Group) da tarefa principal, rodar o simulador e separar chuva forte de granizo, com as quatro perguntas em cada passo: a pessoa tenta alcancar o efeito certo; percebe que a acao esta disponivel; associa a acao ao efeito; entende o retorno e sabe que avancou. Falha em qualquer pergunta reprova o passo e corrige antes de fechar o fluxo; o fluxo atual responde as quatro com rotulo em pt-BR, alvo de toque e retorno de estado visivel, conferido contra a interface existente nesta passada.
+
+Divulgacao progressiva em dois niveis: o estado e a acao aparecem primeiro; limiar, historico e calibracao abrem sob demanda nas fileiras seguintes. Sobreposicao nao modal: nao ha menu ou dica flutuante; quando houver, Popover API nativa com popovertarget e Escape, com alternativa em fluxo. Card sorting e tree testing: N/A sem navegacao profunda, fileiras numeradas em uma pagina.
+
+Camadas de cascata CSS (MDN): ordem de camadas declarada uma unica vez na folha de entrada e regra de projeto dentro de camada nomeada, aplicado nesta passada; estilo fora de camada so com justificativa registrada aqui, e nao ha CSS de terceiro nesta interface. View Transitions e bfcache: progressive enhancement sem quebrar o fluxo, nenhum dos dois e requisito da tarefa principal; pagina estatica ou de uma tela nao ganha transicao que esconda estado.

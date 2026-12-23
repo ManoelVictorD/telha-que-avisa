@@ -29,3 +29,9 @@ alertas, reconhecimentos e uptime_ms.
 Dados datados: contexto do INMET de 20/12/2026 com validade até
 31/01/2027 e leitura do alerta conferida em 22/12/2026 com validade
 até 30/06/2027. Frescor reprova o CI ao vencer.
+
+## Passada ESP-01 a ESP-07 de 2026-12-23, dados (ESP-06)
+
+Grao declarado: uma linha por janela de leitura classificada e uma por resposta registrada. Camada semantica: estado, indice de impacto e limiar por bem tem definicao unica neste dicionario; simulador, historico e firmware leem a mesma definicao, com limiares espelhados e testados. Dimensao de variacao lenta tipo 2: N/A por superficie inexistente, sem armazem analitico; calibracao nova vale da data do registro e o historico guarda o limiar usado, sem reescrever pancada antiga.
+
+Contrato de dados: campo novo ou renomeado atualiza este dicionario e o teste de contrato na mesma passada; divergencia entre dado e definicao reprova no CI onde ha suite de contrato.
