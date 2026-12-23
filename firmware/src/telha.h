@@ -72,6 +72,13 @@ int umidadeChuvaPct(int leituraAdc);
 // Relogio monotonico com volta de 32 bits (millis do ESP32).
 uint32_t decorridoMs(uint32_t inicioMs, uint32_t agoraMs);
 
+// Validacao de entrada de rede (ESP-09, ETSI EN 303 645, provisao
+// 5.13): token recebido so e aceito para comparacao com tamanho entre
+// 16 e 128 e alfabeto fechado imprimivel sem espaco. Entrada fora
+// disso e recusada antes de qualquer comparacao, sem laco do tamanho
+// que o atacante mandar.
+bool entradaTokenValida(const char* recebido);
+
 // Comparacao de token em tempo constante (sem vazamento por prefixo).
 bool tokenConfere(const char* esperado, const char* recebido);
 

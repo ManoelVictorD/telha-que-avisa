@@ -135,6 +135,21 @@ void test_token() {
   TEST_ASSERT_FALSE(telha::tokenConfere(nullptr, "token-longo-de-teste-123"));
 }
 
+void test_entrada_token_malformada() {
+  // ESP-09 (ETSI EN 303 645, 5.13): tamanho, estrutura e conteudo.
+  TEST_ASSERT_TRUE(telha::entradaTokenValida("token-longo-de-teste-123"));
+  TEST_ASSERT_FALSE(telha::entradaTokenValida(nullptr));
+  TEST_ASSERT_FALSE(telha::entradaTokenValida(""));
+  TEST_ASSERT_FALSE(telha::entradaTokenValida("curto-demais-15"));
+  TEST_ASSERT_FALSE(telha::entradaTokenValida("token com espaco aqui"));
+  TEST_ASSERT_FALSE(telha::entradaTokenValida("token-com-quebra\nlinha"));
+  char gigante[300];
+  for (int i = 0; i < 299; i++) gigante[i] = 'a';
+  gigante[299] = '\0';
+  TEST_ASSERT_FALSE(telha::entradaTokenValida(gigante));
+  TEST_ASSERT_FALSE(telha::tokenConfere("token-longo-de-teste-123", gigante));
+}
+
 void test_url_local() {
   TEST_ASSERT_TRUE(telha::urlLocalSegura("http://192.168.1.50:8080/telha"));
   TEST_ASSERT_TRUE(telha::urlLocalSegura("http://10.0.0.8/hook"));
@@ -160,6 +175,7 @@ int main(int, char**) {
   RUN_TEST(test_nomes_e_severidade);
   RUN_TEST(test_relogio_com_volta);
   RUN_TEST(test_token);
+  RUN_TEST(test_entrada_token_malformada);
   RUN_TEST(test_url_local);
   return UNITY_END();
 }

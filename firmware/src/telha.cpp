@@ -112,8 +112,20 @@ uint32_t decorridoMs(uint32_t inicioMs, uint32_t agoraMs) {
   return agoraMs - inicioMs;
 }
 
+bool entradaTokenValida(const char* recebido) {
+  if (recebido == nullptr) return false;
+  size_t tamanho = 0;
+  for (const char* p = recebido; *p != '\0'; p++) {
+    const unsigned char c = static_cast<unsigned char>(*p);
+    if (c < 33 || c > 126) return false;
+    tamanho++;
+    if (tamanho > 128) return false;
+  }
+  return tamanho >= 16;
+}
+
 bool tokenConfere(const char* esperado, const char* recebido) {
-  if (esperado == nullptr || recebido == nullptr) return false;
+  if (esperado == nullptr || !entradaTokenValida(recebido)) return false;
   const size_t tamEsperado = std::strlen(esperado);
   const size_t tamRecebido = std::strlen(recebido);
   if (tamEsperado == 0 || tamEsperado < 16) return false;
