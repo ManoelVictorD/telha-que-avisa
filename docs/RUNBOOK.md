@@ -56,7 +56,7 @@ horário com orçamento de erro de 1% ao mês. Contexto de alerta com
 frescor vencido reprova o CI até atualizar a fonte ou retirar o
 texto, para o painel não prometer cobertura que não tem.
 
-## Quem chamar
+## Escalação: quem chamar quando a pedra cai
 
 Responsável: Manoel Victor Duarte. Relato de campo que ajuda traz
 tipo de telha, posição do sensor, maior amplitude registrada e o que
