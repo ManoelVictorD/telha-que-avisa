@@ -45,3 +45,21 @@ provisionamento em tools/, e o que exige hardware (secure boot,
 flash encryption, HIL) nomeado como aberto em docs/ESPECIALISTAS.md
 e docs/PROVISIONAMENTO-ESP09.md, sem fingir o que não foi provado
 em bancada física.
+
+## Privilegio minimo do software do dispositivo (ETSI 5.6-7, 2027-01-01)
+
+Registro por componente do aparelho, conferido em firmware/src:
+o laco principal e o unico processo e roda sem privilegio de
+sistema operacional para escalar, porque o ESP32 nao tem usuarios;
+o privilegio aqui e capacidade de hardware e de rede. Sensores de
+impacto e de chuva sao somente entrada analogica nos pinos 34 e
+35, sem saida; o botao e entrada com pull-up; LED e buzzer sao as
+unicas saidas e nao leem nada. A rede sobe so como cliente
+(WIFI_STA), nunca ponto de acesso, e a pagina local exige token
+para reconhecer ou silenciar, sem rota de configuracao. Sem
+secrets.h o aparelho fica offline, sem credencial padrao. A
+assinatura OTA e a chave de provisionamento vivem fora do
+aparelho, nas ferramentas de tools; comprometer a pagina local nao
+entrega a chave de assinatura nem o material criptografico do OTA.
+Capacidade nova so entra com necessidade declarada neste registro;
+a prova estatica esta em tests/a204-ramificacoes.test.mjs.

@@ -17,3 +17,19 @@ janela longa de 24 h com janela curta de 1 h é incidente; 3 ou mais
 em 72 h com 6 h é correção priorizada; 1 ou mais em 30 dias com 72 h
 revisa o orçamento. Cálculo executável em `scripts/taxa-de-queima.mjs` e regra completa
 em `docs/RUNBOOK.md`.
+
+## Ensaio de recuperacao de desastre (DiRT, 2027-01-01)
+
+Servico em producao: a pagina publica do simulador e o alerta
+local do aparelho instalado no telhado. Ensaio periodico
+planejado, a cada rotacao de especialistas: simular a queda da
+pagina publicada e, no aparelho de bancada, a perda de rede e de
+leitura de sensor durante pancada simulada, medindo o retorno do
+alerta local sem depender da nuvem. Regras de engajamento escritas
+antes: emergencia real e temporal de verdade prevalecem, ensaio
+nunca em aparelho que protege bem real durante chuva, parada
+imediata se o ensaio silenciar alerta verdadeiro. Comando e
+comunicacao exercitados junto, registro com hora e HEAD. Esperado
+contra observado: sem leitura nunca vira telhado seco e o buzzer
+local nao depende de rede. Achado vira correcao com dono e prazo,
+provada em novo ensaio.

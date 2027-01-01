@@ -237,3 +237,33 @@ por superficie inexistente, com o motivo na linha.
 | ESP-14 QA todas as camadas | Teste de confirmacao e de regressao apos correcao de defeito (inserido em 2026-12-22, ISTQB CTFL v4.0, secao 2.2.3) | PASSA aplicado nesta passada em `docs/MATRIZ-TESTES.md`, com conferencia de zero GAP aberto real na matriz |
 
 - ESP-20 Observabilidade e incidente, 2026-12-23: PASSA após reescrita de `docs/RUNBOOK.md` em torno do sensor de impacto, da janela de 10 segundos e da paridade com o simulador; anterior reprovado por similaridade na re-auditoria.
+
+## Passada ESP-08 a ESP-14 de 2027-01-01 (A204)
+
+HEAD base: 1513531b56a1a3adb7b0b8b6a04799519c0a1a6e. Firmware, web
+e documentos conferidos antes de cada veredito.
+
+- ESP-08 Desktop: N/A. Sem Electron nem aplicativo desktop; a
+  interface e pagina web e a pagina local do aparelho.
+- ESP-09 IoT/embarcado: PASSA. Privilegio minimo por componente
+  registrado em docs/FIRMWARE.md conforme a provisao 5.6-7 da ETSI
+  EN 303 645: sensores so de entrada, rede so como cliente, pagina
+  local com token e sem rota de configuracao, chave de assinatura
+  fora do aparelho; prova estatica em
+  tests/a204-ramificacoes.test.mjs, que tambem entrou no script de
+  teste e no de cobertura.
+- ESP-10 Cloud/DevOps/SRE: PASSA. DiRT em docs/SLO.md com cenario
+  de pagina fora do ar e aparelho sem rede e sem leitura.
+- ESP-11 Seguranca ofensiva: N/A. Sem conta de pessoa: o token da
+  pagina local e segredo de aparelho, nao conta com senha; nao ha
+  mecanismo de bloqueio de conta a testar.
+- ESP-12 AppSec: PASSA. Revisao de desenho registrada aqui: a
+  decisao de separar classificacao pura em web/src/core.js e
+  firmware/src/telha.h, sem rede na decisao, foi conferida contra
+  os requisitos de alerta local sem nuvem, de sem leitura nunca
+  virar seco e de OTA so assinado; o desenho atende aos tres.
+- ESP-13 Privacidade/LGPD: N/A. Sem controlador nem operador
+  tratando dado pessoal: leitura de sensor e alerta ficam na casa
+  de quem instalou.
+- ESP-14 QA: PASSA. Ramificacoes de classificar e limiaresDe em
+  tests/a204-ramificacoes.test.mjs, inventario no cabecalho.
