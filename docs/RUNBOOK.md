@@ -55,7 +55,7 @@ do Git, com modelo em `secrets.h.example`: gravar imagem com segredo
 de outra casa é incidente, não descuido. Provisionamento e ligação
 física estão em `docs/PROVISIONAMENTO-ESP09.md` e `docs/ligacao.md`.
 
-## Voltar atrás sem forçar a fechadura: rollback
+## Voltar atrás sem forçar a fechadura: Rollback
 
 Página: reverter o commit na main republica a versão anterior do
 simulador, sem migração, porque bens e respostas guardados ficam no
