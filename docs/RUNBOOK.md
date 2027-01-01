@@ -1,65 +1,84 @@
-# Telha que Avisa: quando a pedra bate
+# Telha que Avisa: caderno de campo do telhado
 
-Tempestade cobre milhares de municípios no alerta oficial; o granizo
-que amassa o carro é o que bate neste telhado, agora. O aparelho é um
-ESP32 com sensor de impacto sob a telha e sensor de chuva ao lado:
-amplitude da pancada cruzada com repetição de impactos fortes separa
-chuva grossa de pedra, e o aviso precisa sair no começo da queda, a
-tempo de recolher o carro e cobrir a placa solar. Impacto forte
-isolado não vira alerta, porque galho e bola também batem.
+Duas coisas vivem neste repositório e falham de jeitos diferentes: o
+simulador público, página estática que qualquer pessoa abre sem
+hardware, e o firmware do ESP32 colado sob a telha, que só o dono
+alcança por cabo e pela rede de casa. Este caderno separa os dois
+mundos porque misturar os procedimentos já custou tempo: página fora
+do ar não se resolve com multímetro, e sensor descolado não se
+resolve com deploy.
 
-## Diagnóstico no telhado e na bancada
+## Sintoma primeiro: tabela de triagem no telhado
 
-Alerta em chuva comum, sem pedra: limiar de amplitude baixo demais
-para aquela telha ou sensor mal colado vibrando com a água. Confira a
-maior amplitude guardada na NVS e os contadores antes de ajustar; o
-núcleo em `firmware/src/telha.cpp` avalia impactos da janela de 10
-segundos a cada 500 ms, com histerese de 6 pontos. Silêncio durante
-granizo de verdade é o defeito oposto: sensor descolado, cabo
-rompido ou alimentação caída. Sem leitura, o comportamento correto é
-alertar a falha, nunca fingir céu limpo. A ligação física está em
-`docs/ligacao.md` e o provisionamento em
-`docs/PROVISIONAMENTO-ESP09.md`.
+| O que se vê | Conferir antes de mexer | Leitura |
+|---|---|---|
+| Buzzer em chuva comum, sem pedra | Maior amplitude guardada na NVS e cola do piezo | Limiar baixo demais para aquela telha ou sensor vibrando com a água |
+| Silêncio com granizo caindo | Alimentação, cabo do piezo e estado sem leitura | Sensor descolado ou cabo rompido; sem leitura correto alerta, nunca finge céu limpo |
+| LED amarelo toda hora | Contadores de impacto isolado na janela de 10 segundos | Galho, fruta ou gato: suspeito é o estado certo, não defeito |
+| Reconhecer recusado na rede local | Formato do token, tamanho e alfabeto | A trava de segurança operando; token inválido recusa antes de comparar |
+| Simulador diz granizo, aparelho diz chuva | `npm test` e `pio test -e native` lado a lado | Paridade quebrada entre os núcleos, subida proibida até alinhar |
+| Página pública fora do ar | Workflow de Pages e sonda de uptime | Problema de publicação, não do aparelho, que segue offline |
 
-Token de rede fora do formato é recusado antes da comparação, por
-tamanho e alfabeto fechado: recusa de reconhecer ou silenciar sem
-token válido é a trava de segurança operando, não defeito. Sem Wi-Fi,
-o aviso local segue offline, porque granizo não espera roteador.
+O núcleo em `firmware/src/telha.cpp` avalia a janela de 10 segundos
+a cada 500 ms, com histerese de 6 pontos para o alarme não piscar
+entre uma pedra e outra. Ajuste de limiar sem olhar a maior
+amplitude registrada é adivinhação: o histórico persistido existe
+para julgar se o ajuste melhorou ou só calou o aparelho.
 
-## Simulador e paridade
+## Saúde acompanhada, sem telemetria inventada
 
-A página pública simula o mesmo núcleo que roda no aparelho. Se o
-simulador classifica como granizo o que o firmware chama de chuva, a
-paridade quebrou: `npm test` exercita a lógica compartilhada e
-`pio test -e native` roda os testes Unity do núcleo em host. Subida
-com divergência entre os dois lados está proibida neste projeto.
+Aparelho: watchdog de 30 segundos, avaliação contínua e alerta
+local sem depender de rede, conforme `docs/SLO.md`. Sem Wi-Fi o
+aviso segue offline, porque granizo não espera roteador. Página:
+`.github/workflows/uptime.yml` verifica de hora em hora, com
+orçamento de erro de 1% ao mês e alvo de 99% das verificações. O
+contexto de alerta do INMET tem validade declarada em
+`web/src/dados.js`; vencido, `scripts/frescor-dados.py` reprova o CI
+até atualizar a fonte ou retirar o texto, para a página não prometer
+cobertura que não tem. Nenhum número deste runbook é medição de
+campo: limiar é valor de projeto até a calibração com gelo de
+verdade, roteiro em `docs/ligacao.md`.
 
-## Gravar, subir e voltar
+## Subida: simulador e firmware são estradas separadas
 
-Firmware novo: `pio run -e esp32dev` compila,
-`pio run -e esp32dev -t upload` grava por cabo. A sequência de versão
-persistida recusa imagem mais antiga pelo anti-rollback de
-`firmware/src/esp09_guard.h`; voltar significa gravar a imagem
-anterior aceita ou publicar correção com sequência maior, jamais
-forçar downgrade. A NVS mantém maior amplitude e contadores entre
-gravações, e é esse histórico que permite julgar se o ajuste de
-limiar melhorou. Simulador: merge na main, `pages.yml` republica, e a
-conferência é rodar os cenários de chuva forte e de pedra na tela.
-Rollback da página é reverter o commit; do aparelho, o caminho por
-cabo acima, detalhado em `docs/ROLLBACK.md`.
+Simulador: merge na main republica pelo `.github/workflows/pages.yml`
+o conteúdo de `web/`, e a conferência é rodar na tela os cenários de
+chuva forte sem pedra e de granizo começando, nos dois sentidos.
+Antes do merge, `npm test`, `npm run lint`, `npm run typecheck` e
+`npm run quality` precisam estar verdes, com o gate visual
+comparando as baselines de `web/tests/visual-baselines/`.
 
-## Saúde acompanhada
+Firmware: `pio run -e esp32dev` compila e
+`pio run -e esp32dev -t upload` grava por cabo, a partir de
+`firmware/`. Segredo do dono mora em `firmware/src/secrets.h`, fora
+do Git, com modelo em `secrets.h.example`: gravar imagem com segredo
+de outra casa é incidente, não descuido. Provisionamento e ligação
+física estão em `docs/PROVISIONAMENTO-ESP09.md` e `docs/ligacao.md`.
 
-Aparelho: watchdog de 30 segundos, avaliação contínua e alerta local
-sem depender de rede, conforme `docs/SLO.md`. Página: `uptime.yml`
-horário com orçamento de erro de 1% ao mês. Contexto de alerta com
-frescor vencido reprova o CI até atualizar a fonte ou retirar o
-texto, para o painel não prometer cobertura que não tem.
+## Voltar atrás sem forçar a fechadura: rollback
 
-## Escalação: quem chamar quando a pedra cai
+Página: reverter o commit na main republica a versão anterior do
+simulador, sem migração, porque bens e respostas guardados ficam no
+navegador de quem usa. Aparelho: a sequência de versão persistida
+recusa imagem mais antiga pelo anti-rollback de
+`firmware/src/esp09_guard.h`, de propósito. Voltar significa gravar
+por cabo a imagem anterior aceita ou publicar correção com sequência
+maior, jamais forçar downgrade nem desligar a trava para caber a
+pressa. A NVS mantém maior amplitude e contadores entre gravações,
+e é esse histórico que prova se a volta ajudou. Detalhe em
+`docs/ROLLBACK.md`; OTA segue desligado por decisão registrada em
+`docs/adr/0001-sem-ota.md`.
+
+## Incidente e escalação: quem chamar quando a pedra cai
 
 Responsável: Manoel Victor Duarte. Relato de campo que ajuda traz
-tipo de telha, posição do sensor, maior amplitude registrada e o que
-caiu de verdade no telhado. Sem esses quatro itens, ajuste de limiar
-é adivinhação. Segurança do aparelho pelo canal privado do
-`SECURITY.md`.
+quatro itens: tipo de telha, posição do sensor, maior amplitude
+registrada e o que caiu de verdade no telhado. Sem esses quatro,
+qualquer ajuste é chute com nome bonito. Falha de segurança do
+aparelho, como token aceito sem ser o do dono ou webhook saindo para
+fora da rede de casa, vai pelo canal privado do `SECURITY.md` e
+segue `docs/INCIDENT-RESPONSE.md`: conter desligando o Wi-Fi do
+aparelho sem apagar a NVS, corrigir com teste nos dois núcleos e só
+então gravar de novo. Em pancada forte de pedra, ninguém sobe no
+telhado nem sai para mover o carro: o aparelho avisa para proteger
+antes, não para arriscar durante.
